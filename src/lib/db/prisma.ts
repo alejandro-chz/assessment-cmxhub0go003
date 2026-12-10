@@ -13,6 +13,8 @@ export interface EvaluationCycle {
   title: string;
   status: 'OPEN' | 'CLOSED';
   deadlineLocal: string;
+  /** Ventana de gracia manual (UTC) para un ciclo CLOSED. No cambia el estado. */
+  extensionUntilUtc?: Date | null;
   createdAt: Date;
   updatedAt: Date;
   tenant?: Tenant;

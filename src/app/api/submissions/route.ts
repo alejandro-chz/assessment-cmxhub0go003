@@ -27,6 +27,12 @@ export async function POST(request: Request) {
         { status: 409 }
       );
     }
+    if (error.message === 'ALREADY_SUBMITTED') {
+      return NextResponse.json(
+        { error: 'ALREADY_SUBMITTED', message: 'Esta evaluacion ya fue enviada y no puede modificarse' },
+        { status: 409 }
+      );
+    }
     if (error.message === 'CYCLE_NOT_FOUND') {
       return NextResponse.json(
         { error: 'CYCLE_NOT_FOUND', message: 'El ciclo de evaluacion indicado no existe' },

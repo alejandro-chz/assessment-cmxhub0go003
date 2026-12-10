@@ -11,7 +11,14 @@ export async function evaluateDueCycles(referenceTime?: Date): Promise<Evaluatio
   const closedCycles: EvaluationCycle[] = [];
 
   for (const cycle of openCycles) {
-    const deadlineUtc = getCycleDeadlineUtc(cycle);
+    let deadlineUtc: Date;
+    try {
+      deadlineUtc = getCycleDeadlineUtc(cycle);
+    } catch (error: any) {
+      // Un ciclo con fecha mal formada no debe impedir el cierre de los demas.
+      console.error(`[cycleEvaluator] ciclo ${cycle.id} omitido: ${error.message}`);
+      continue;
+    }
 
     if (now.getTime() >= deadlineUtc.getTime()) {
       const updated = await prisma.evaluationCycle.update({

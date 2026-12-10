@@ -23,7 +23,28 @@ export async function validateAndCreateSubmission(
   }
 
   if (cycle.status === 'CLOSED') {
-    throw new Error('CYCLE_EXPIRED');
+    // Extension manual (Operaciones): el ciclo sigue CLOSED para no disparar
+    // la liquidacion de bonos; solo se aceptan formularios que nunca se enviaron.
+    const extension = cycle.extensionUntilUtc;
+    if (!extension || now.getTime() >= extension.getTime()) {
+      throw new Error('CYCLE_EXPIRED');
+    }
+    const previous = await prisma.evaluationSubmission.findMany({ where: { cycleId: input.cycleId } });
+    const alreadySubmitted = previous.some(
+      (s) => s.employeeId === input.employeeId && s.evaluatorId === input.evaluatorId
+    );
+    if (alreadySubmitted) {
+      throw new Error('ALREADY_SUBMITTED');
+    }
+    return prisma.evaluationSubmission.create({
+      data: {
+        cycleId: input.cycleId,
+        employeeId: input.employeeId,
+        evaluatorId: input.evaluatorId,
+        answersJson: JSON.stringify(input.answers),
+        submittedAt: now,
+      },
+    });
   }
 
   const deadlineUtc = getCycleDeadlineUtc(cycle);
