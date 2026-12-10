@@ -5,15 +5,12 @@ import { grantManualExtension } from '@/lib/extensions/manualExtension';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { cycleId, hours, referenceTime } = body;
+    // referenceTime del cliente se ignora: la ventana se calcula siempre desde la hora del servidor.
+    const { cycleId, hours } = body;
     if (!cycleId) {
       return NextResponse.json({ error: 'PARAMETROS_FALTANTES' }, { status: 400 });
     }
-    const cycle = await grantManualExtension(
-      cycleId,
-      hours ?? undefined,
-      referenceTime ? new Date(referenceTime) : undefined
-    );
+    const cycle = await grantManualExtension(cycleId, hours ?? undefined);
     return NextResponse.json({ success: true, cycle });
   } catch (error: any) {
     const status =

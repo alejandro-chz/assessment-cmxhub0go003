@@ -4,7 +4,8 @@ import { validateAndCreateSubmission } from '@/lib/submissions/submissionGuard';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { cycleId, employeeId, evaluatorId, answers, referenceTime } = body;
+    // referenceTime del cliente se ignora: el plazo se valida siempre con la hora del servidor.
+    const { cycleId, employeeId, evaluatorId, answers } = body;
 
     if (!cycleId || !employeeId || !evaluatorId || !answers) {
       return NextResponse.json(
@@ -13,11 +14,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const refDate = referenceTime ? new Date(referenceTime) : undefined;
-    const submission = await validateAndCreateSubmission(
-      { cycleId, employeeId, evaluatorId, answers },
-      refDate
-    );
+    const submission = await validateAndCreateSubmission({ cycleId, employeeId, evaluatorId, answers });
 
     return NextResponse.json({ success: true, submission }, { status: 201 });
   } catch (error: any) {
